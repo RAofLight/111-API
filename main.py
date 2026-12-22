@@ -58,6 +58,57 @@ def create_coupon():
     }), 201
 
 
+# DELETE /api/coupons/<> #Path Parameter
+@app.delete('/api/coupons/<int:coupon_id>')
+def delete_coupon_by_id(coupon_id):
+    #logic here
+    connection = sqlite3.connect(DB_NAME)
+    cursor = connection.cursor()
+    # First, check whether the coupon exists before deleting
+    cursor.execute("DELETE FROM coupons WHERE id = ?", (coupon_id,)) 
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "success": True,
+        "message": "in progress..."
+    }), 204
+
+
+# PUT /api/coupons/<>
+@app.put('/api/coupons/<int:coupon_id>')
+def update_coupon_by_id(coupon_id):
+    #logic here
+    updated_coupon = request.get_json()
+    code = updated_coupon["code"]
+    discount = updated_coupon["discount"]
+
+    connection = sqlite3.connect(DB_NAME)
+    cursor = connection.cursor()
+    # First, check whether the coupon exists before updating
+
+    # VALIDATION
+
+    allowed_discounts = range(25, 90)
+    if discount not in allowed_discounts:
+        return jsonify({
+            "success": False,
+            "message": "Invalid Discount"
+        }), 400
+    
+
+    cursor.execute("""
+        UPDATE coupons 
+        SET code=?, discount=?
+        WHERE id=?""", (code, discount, coupon_id))
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "success": True,
+        "message": "Coupon Updated Successfully"
+    }), 200
+
 
 # ----- PRODUCTS ------
 
@@ -83,6 +134,44 @@ def create_product():
         "success": True,
         "message": "Prodcut created Successfully"
     }), 201
+
+# DELETE http://127.0.0.1:5000/api/products/<>
+@app.delete('/api/products/<int:product_id>')
+def delete_product_by_id(product_id):
+    connection = sqlite3.connect(DB_NAME)
+    cursor = connection.cursor()
+    cursor.execute("DELETE FROM products WHERE id = ?", (product_id,))
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "success": True,
+        "message": "Product deleted Successfully"
+    }), 204
+
+
+# PUT http://127.0.0.1:5000/api/products/<>
+@app.put('/api/products/<int:product_id>')
+def update_product_by_id(product_id):
+    updated_product = request.get_json()
+    name = updated_product["name"]
+    price = updated_product["price"]
+    category = updated_product["category"]
+    image = updated_product["image"]
+
+    connection = sqlite3.connect(DB_NAME)
+    cursor = connection.cursor()
+    cursor.execute("""
+        UPDATE products
+        SET name=?, price=?, category=?, image=?
+        WHERE id = ?""", (name, price, category, image, product_id))
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "success": True,
+        "message": "Prodcut Updated Successfully"
+    }), 200
 
 
 init_db()    
